@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPIDER - Vault</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+            justify-content: center;
+            padding: 30px 15px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 860px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 30px 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #eef2f7;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a202c;
+            letter-spacing: -0.3px;
+        }
+
+        .header h1 i {
+            color: #d4a843;
+            margin-right: 8px;
+        }
+
+        .badge {
+            background: #f0f2f5;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #2d3748;
+            letter-spacing: 0.5px;
+        }
+
+        .badge i {
+            color: #d4a843;
+            margin-right: 5px;
+        }
+
+        /* FORM */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 18px;
+            margin-bottom: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 4px;
+        }
+
+        .field label i {
+            width: 20px;
+            color: #a0aec0;
+            font-size: 14px;
+        }
+
+        .field input,
+        .field select {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 14px;
+            color: #1a202c;
+            outline: none;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #d4a843;
+            box-shadow: 0 0 0 3px rgba(212, 168, 67, 0.12);
+            background: #ffffff;
+        }
+
+        .field input::placeholder {
+            color: #a0aec0;
+            font-size: 13px;
+        }
+
+        /* BUTTONS */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            margin: 4px 0 20px 0;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 30px;
+            padding: 10px 24px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #edf2f7;
+            color: #2d3748;
+        }
+
+        .btn i {
+            font-size: 15px;
+        }
+
+        .btn-primary {
+            background: #1a202c;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #2d3748;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: #d4a843;
+            color: #1a202c;
+        }
+
+        .btn-success:hover {
+            background: #c49a3a;
+            transform: translateY(-1px);
+        }
+
+        /* CARDS */
+        #cardsContainer {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 6px 0 10px 0;
+        }
+
+        .card {
+            background: #f7fafc;
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 4px solid #d4a843;
+            transition: 0.15s;
+        }
+
+        .card:hover {
+            background: #edf2f7;
+        }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 2;
+            min-width: 170px;
+        }
+
+        .card-app {
+            font-weight: 700;
+            font-size: 16px;
+            color: #1a202c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-app i {
+            font-size: 18px;
+            color: #4a5568;
+        }
+
+        .card-details {
+            font-size: 13px;
+            color: #4a5568;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+        }
+
+        .card-details i {
+            width: 16px;
+            color: #a0aec0;
+            font-size: 13px;
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-actions .del {
+            background: transparent;
+            border: none;
+            color: #a0aec0;
+            font-size: 17px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .card-actions .del:hover {
+            color: #e53e3e;
+        }
+
+        .card-actions .mini-badge {
+            background: #e2e8f0;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        /* PREVIEW PDF */
+        #pdfPreview {
+            margin-top: 28px;
+            background: #f7fafc;
+            border-radius: 16px;
+            padding: 20px 22px;
+            border: 1px solid #e2e8f0;
+        }
+
+        #pdfPreview h3 {
+            color: #4a5568;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #pdfPreview h3 i {
+            color: #d4a843;
+        }
+
+        .preview-item {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-left: 4px solid #d4a843;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .preview-item .p-app {
+            font-weight: 700;
+            font-size: 15px;
+            color: #1a202c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preview-item .p-app i {
+            color: #4a5568;
+        }
+
+        .preview-item .p-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 18px;
+            margin-top: 3px;
+            color: #4a5568;
+            font-size: 13px;
+        }
+
+        .preview-item .p-details strong {
+            color: #1a202c;
+            font-weight: 600;
+        }
+
+        .preview-footer {
+            text-align: center;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+            color: #a0aec0;
+            font-size: 14px;
+        }
+
+        .preview-footer .spider-center {
+            color: #d4a843;
+            font-weight: 700;
+            font-size: 17px;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 24px 0;
+            color: #a0aec0;
+            font-size: 14px;
+        }
+
+        .empty-state i {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e0;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .container {
+                padding: 18px 14px;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn {
+                justify-content: center;
+            }
+            .card {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+            }
+            .card-actions {
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1><i class="fas fa-spider"></i> SPIDER</h1>
+        <div class="badge"><i class="fas fa-crown"></i> #SPIDER</div>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-grid">
+        <div class="field">
+            <label><i class="fas fa-envelope"></i> Email</label>
+            <input type="email" id="emailInput" placeholder="exemple@mail.com" />
+        </div>
+        <div class="field">
+            <label><i class="fas fa-phone"></i> Téléphone</label>
+            <input type="tel" id="phoneInput" placeholder="+213 5XX XX XX XX" />
+        </div>
+        <div class="field">
+            <label><i class="fas fa-lock"></i> Mot de passe</label>
+            <input type="text" id="passInput" placeholder="••••••••" />
+        </div>
+        <div class="field">
+            <label><i class="fas fa-apple-alt"></i> Application</label>
+            <select id="appSelect">
+                <option value="Instagram"><i class="fab fa-instagram"></i> Instagram</option>
+                <option value="Facebook">Facebook</option>
+                <option value="TikTok">TikTok</option>
+                <option value="Snapchat">Snapchat</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="iCloud">iCloud</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="actions">
+        <button class="btn btn-primary" id="addBtn"><i class="fas fa-plus"></i> Ajouter</button>
+        <button class="btn btn-success" id="pdfBtn"><i class="fas fa-file-pdf"></i> Télécharger PDF</button>
+    </div>
+
+    <!-- CARDS -->
+    <div id="cardsContainer">
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            Aucun compte enregistré
+        </div>
+    </div>
+
+    <!-- PREVIEW PDF -->
+    <div id="pdfPreview">
+        <h3><i class="fas fa-eye"></i> Aperçu PDF</h3>
+        <div id="previewContent" class="preview-content">
+            <div style="color:#a0aec0; text-align:center; padding:12px 0; font-size:13px;">
+                Ajoutez des comptes pour voir l'aperçu
+            </div>
+        </div>
+        <div class="preview-footer">
+            <span class="spider-center">#SPIDER</span> &nbsp;·&nbsp; Tous droits réservés
+        </div>
+    </div>
+
+</div>
+
+<script>
+    (function() {
+        "use strict";
+
+        const emailInput = document.getElementById('emailInput');
+        const phoneInput = document.getElementById('phoneInput');
+        const passInput = document.getElementById('passInput');
+        const appSelect = document.getElementById('appSelect');
+        const addBtn = document.getElementById('addBtn');
+        const pdfBtn = document.getElementById('pdfBtn');
+        const cardsContainer = document.getElementById('cardsContainer');
+        const previewContent = document.getElementById('previewContent');
+
+        let accounts = [];
+
+        // Icon mapping
+        const appIcons = {
+            'Instagram': 'fab fa-instagram',
+            'Facebook': 'fab fa-facebook',
+            'TikTok': 'fab fa-tiktok',
+            'Snapchat': 'fab fa-snapchat-ghost',
+            'WhatsApp': 'fab fa-whatsapp',
+            'iCloud': 'fas fa-cloud'
+        };
+
+        function renderAll() {
+            renderCards();
+            renderPreview();
+        }
+
+        function renderCards() {
+            if (accounts.length === 0) {
+                cardsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        Aucun compte enregistré
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            accounts.forEach((acc, idx) => {
+                const icon = appIcons[acc.app] || 'fas fa-circle';
+                html += `
+                    <div class="card">
+                        <div class="card-info">
+                            <div class="card-app">
+                                <i class="${icon}"></i> ${acc.app}
+                            </div>
+                            <div class="card-details">
+                                <span><i class="fas fa-envelope"></i> ${acc.email || '—'}</span>
+                                <span><i class="fas fa-phone"></i> ${acc.phone || '—'}</span>
+                                <span><i class="fas fa-lock"></i> ${acc.password || '—'}</span>
+                            </div>
+                        </div>
+                        <div class="card-actions">
+                            <span class="mini-badge">#SPIDER</span>
+                            <button class="del" data-index="${idx}"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            cardsContainer.innerHTML = html;
+
+            // Delete events
+            document.querySelectorAll('.del').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const idx = parseInt(this.getAttribute('data-index'), 10);
+                    if (!isNaN(idx)) {
+                        accounts.splice(idx, 1);
+                        renderAll();
+                    }
+                });
+            });
+        }
+
+        function renderPreview() {
+            if (accounts.length === 0) {
+                previewContent.innerHTML = `
+                    <div style="color:#a0aec0; text-align:center; padding:12px 0; font-size:13px;">
+                        Ajoutez des comptes pour voir l'aperçu
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            accounts.forEach((acc) => {
+                const icon = appIcons[acc.app] || 'fas fa-circle';
+                html += `
+                    <div class="preview-item">
+                        <div class="p-app">
+                            <i class="${icon}"></i> ${acc.app}
+                        </div>
+                        <div class="p-details">
+                            <span><strong>Email :</strong> ${acc.email || '—'}</span>
+                            <span><strong>Tél :</strong> ${acc.phone || '—'}</span>
+                            <span><strong>Mot de passe :</strong> ${acc.password || '—'}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            previewContent.innerHTML = html;
+        }
+
+        function addAccount() {
+            const email = emailInput.value.trim();
+            const phone = phoneInput.value.trim();
+            const password = passInput.value.trim();
+            const app = appSelect.value;
+
+            if (!email && !phone && !password) {
+                alert('Veuillez remplir au moins un champ.');
+                return;
+            }
+
+            accounts.push({ email, phone, password, app });
+
+            emailInput.value = '';
+            phoneInput.value = '';
+            passInput.value = '';
+
+            renderAll();
+        }
+
+        function exportPDF() {
+            if (accounts.length === 0) {
+                alert('Aucun compte à exporter.');
+                return;
+            }
+
+            // Build preview HTML for PDF
+            let content = `
+                <div style="font-family: -apple-system, sans-serif; padding: 30px; background: #ffffff; color: #1a202c; max-width: 700px; margin: 0 auto;">
+                    <h1 style="font-size: 24px; font-weight: 700; border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+                        <span style="color: #d4a843;">🕷️</span> SPIDER - Comptes
+                    </h1>
+                    <p style="color: #4a5568; font-size: 14px; margin: 10px 0 20px 0;">
+                        Généré le ${new Date().toLocaleDateString('fr-FR')}
+                    </p>
+            `;
+
+            accounts.forEach((acc) => {
+                content += `
+                    <div style="background: #f7fafc; border-left: 4px solid #d4a843; border-radius: 10px; padding: 14px 18px; margin-bottom: 12px;">
+                        <div style="font-weight: 700; font-size: 16px; color: #1a202c; margin-bottom: 4px;">
+                            ${acc.app}
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 4px 18px; color: #4a5568; font-size: 14px;">
+                            <span><strong>Email :</strong> ${acc.email || '—'}</span>
+                            <span><strong>Tél :</strong> ${acc.phone || '—'}</span>
+                            <span><strong>Mot de passe :</strong> ${acc.password || '—'}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            content += `
+                    <div style="text-align: center; margin-top: 28px; padding-top: 16px; border-top: 1px solid #e2e8f0; color: #a0aec0; font-size: 14px;">
+                        <span style="color: #d4a843; font-weight: 700; font-size: 18px;">#SPIDER</span>
+                        <br>© 2026 - Tous droits réservés
+                    </div>
+                </div>
+            `;
+
+            const element = document.createElement('div');
+            element.innerHTML = content;
+            element.style.position = 'absolute';
+            element.style.left = '-9999px';
+            element.style.top = '0';
+            document.body.appendChild(element);
+
+            html2pdf()
+                .set({
+                    margin: 0.5,
+                    filename: 'SPIDER_comptes.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, letterRendering: true },
+                    jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+                })
+                .from(element)
+                .save()
+                .then(() => {
+                    document.body.removeChild(element);
+                })
+                .catch(() => {
+                    document.body.removeChild(element);
+                });
+        }
+
+        // Events
+        addBtn.addEventListener('click', addAccount);
+        pdfBtn.addEventListener('click', exportPDF);
+
+        document.querySelectorAll('input').forEach(inp => {
+            inp.addEventListener('keypress', e => {
+                if (e.key === 'Enter') addAccount();
+            });
+        });
+
+        // Demo data
+        setTimeout(() => {
+            if (accounts.length === 0) {
+                accounts.push(
+                    { email: 'demo@fb.com', phone: '+213 551 23 45 67', password: 'fb123', app: 'Facebook' },
+                    { email: 'user@insta.com', phone: '+213 661 98 76 54', password: 'insta789', app: 'Instagram' },
+                    { email: 'icloud@me.com', phone: '+213 770 11 22 33', password: 'icloud2026', app: 'iCloud' }
+                );
+                renderAll();
+            }
+        }, 100);
+
+        renderAll();
+    })();
+</script>
+
+</body>
+</html>
